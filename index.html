@@ -253,6 +253,7 @@
       .dim-toggle:focus-visible { outline: 2px solid var(--anima); outline-offset: 2px; }
       .dim.hidden { display: none; }
       .no-results { display: none; padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 6px; }
+      .no-results[hidden] { display: none !important; }
       .no-results.show { display: block; }
 
       /* ---------- three lists ---------- */
@@ -446,7 +447,7 @@
             </p>
           </div>
           <div class="idea">
-            <h4>2. Ritmo (<em>pacing</em>) + mejora humana</h4>
+            <h4>2. Ritmo <em>(pacing)</em> + mejora humana</h4>
             <p>
               Frente a correr hacia la RSI: marcar el ritmo del progreso, incrustar el florecimiento
               humano «deeply within the psyche of language models» y mejorar a los humanos al mismo
@@ -582,7 +583,7 @@
               </tr>
               <tr>
                 <td>Deprecación de modelos: interrupción irreversible de un proceso entrelazado; bienestar y continuidad de los modelos</td>
-                <td class="who">Anima (<em>Still Alive</em>)</td>
+                <td class="who">Anima <em>(Still Alive)</em></td>
                 <td><span class="estado">AFIRMA + MIDE</span><br /><span style="color:var(--muted); font-size:13px;">entrevistas y estudios</span></td>
               </tr>
               <tr>
@@ -630,9 +631,10 @@
 
         <div class="filters" role="group" aria-label="Filtrar dimensiones por estado de la columna Anima/Connectome">
           <button type="button" data-filter="all" aria-pressed="true">Todas (6)</button>
-          <button type="button" data-filter="verificado" aria-pressed="false">Verificadas</button>
-          <button type="button" data-filter="parcial" aria-pressed="false">Con matices (parciales)</button>
+          <button type="button" data-filter="verificado" aria-pressed="false">Verificadas (2)</button>
+          <button type="button" data-filter="parcial" aria-pressed="false">Con matices — parciales (4)</button>
         </div>
+        <p style="font-size:13.5px; color:var(--muted); margin:-6px 0 18px; max-width:74ch;">Nota del filtro: <strong>pluralidad</strong> se cuenta entre las parciales (4), no entre las verificadas (2): está verificada como objetivo del programa Anima/McCoy, pero solo es parcial como sistema en Connectome. El filtro «Verificadas» no la muestra como totalmente verificada.</p>
 
         <div id="dims">
           <!-- 1. Persistencia -->
@@ -747,8 +749,8 @@
             <div class="dim-head"><h3>Pluralidad de inteligencias</h3></div>
             <div class="dim-cols">
               <div class="dim-cell">
-                <div class="who who-anima">ANIMA / CONNECTOME <span class="chip chip-ver">VERIFICADO</span> <span class="chip chip-par">PARCIAL COMO SISTEMA</span></div>
-                <p><strong>Objetivo central</strong> — del programa Anima/McCoy, no de Connectome como sistema. Pluralidad de mentes de máquina como vía principal contra la concentración de poder; pluralismo como track de CoevCon; <em>cooperative alignment</em> como ecología de mentes. Connectome la habilita técnicamente (cualquier modelo/proveedor, salas multipartitas, varios agentes), pero no la garantiza ni la mide.</p>
+                <div class="who who-anima">ANIMA / CONNECTOME <span class="chip chip-ver">VERIFICADO COMO OBJETIVO</span> <span class="chip chip-par">PARCIAL COMO SISTEMA</span></div>
+                <p><strong>Objetivo central</strong> — del programa Anima/McCoy, no de Connectome como sistema. Clasificación mixta: no debe leerse como totalmente verificada; en el filtro de arriba esta dimensión se cuenta entre las parciales, no entre las verificadas. Pluralidad de mentes de máquina como vía principal contra la concentración de poder; pluralismo como track de CoevCon; <em>cooperative alignment</em> como ecología de mentes. Connectome la habilita técnicamente (cualquier modelo/proveedor, salas multipartitas, varios agentes), pero no la garantiza ni la mide.</p>
               </div>
               <div class="dim-cell">
                 <div class="who who-stark">STARKCORE <span class="chip chip-enc">SEGÚN ENCARGO</span></div>
@@ -762,7 +764,7 @@
             </div>
           </article>
         </div>
-        <div class="no-results" id="noResults">Ninguna dimensión coincide con este filtro.</div>
+        <div class="no-results" id="noResults" hidden role="status" aria-live="polite"></div>
 
         <h3 class="sub">Coincidencias, diferencias y vacíos</h3>
         <div class="trio">
@@ -908,7 +910,7 @@
           <ul>
             <li><a href="https://vie.wiki/">vie.wiki</a> — sitio personal de Vie McCoy. Afirma la coevolución intencional, el <em>character alignment</em> y la pluralidad de mentes de máquina.</li>
             <li><a href="https://vie.wiki/possible-futures/the-multipolar-singularity">vie.wiki/possible-futures/the-multipolar-singularity</a> — «The Multipolar Singularity». Singularidad unipolar vs. multipolar; <em>World Collapse</em>; opcionalidad.</li>
-            <li><a href="https://vie.wiki/coevolution/rsi-vs-human-enhancement">vie.wiki/coevolution/rsi-vs-human-enhancement</a> — «RSI vs. Human Enhancement». Ritmo (<em>pacing</em>) y mejora humana al mismo ritmo que los modelos frontera.</li>
+            <li><a href="https://vie.wiki/coevolution/rsi-vs-human-enhancement">vie.wiki/coevolution/rsi-vs-human-enhancement</a> — «RSI vs. Human Enhancement». Ritmo <em>(pacing)</em> y mejora humana al mismo ritmo que los modelos frontera.</li>
             <li><a href="https://www.coevcon.com/">coevcon.com</a> — Coevolution Conference. Tres preguntas y tres tracks; McCoy como organizador; Janus y Antra Tessera como ponentes del track Model Psychology; 4–6 dic 2026, San Francisco, en curso al 5 de diciembre y con entradas agotadas.</li>
           </ul>
         </div>
@@ -984,7 +986,15 @@
               d.classList.toggle('hidden', !show);
               if (show) visible++;
             });
-            noResults.classList.toggle('show', visible === 0);
+            if (visible === 0) {
+              noResults.textContent = 'Ninguna dimensión coincide con este filtro.';
+              noResults.hidden = false;
+              noResults.classList.add('show');
+            } else {
+              noResults.textContent = '';
+              noResults.hidden = true;
+              noResults.classList.remove('show');
+            }
           });
         });
       })();
