@@ -697,7 +697,7 @@
                 <li><strong>Archivo original de eventos:</strong> la capa que Connectome afirma permanente, append-only y ramificable.</li>
                 <li><strong>Memorias y slots de estado derivados:</strong> la propia Anima explica que las memorias autobiográficas se comprimen y pueden perder detalles o conservar interpretaciones que después deban revisarse.</li>
                 <li><strong>Operaciones Edit/Redact:</strong> el documento del RFC de Chronicle las introduce sobre ítems de estado, es decir, sobre los derivados — no basta con yuxtaponer ambas afirmaciones para concluir que «Chronicle es editable» sin más.</li>
-                <li><strong>Efecto sobre el registro original y sus versiones:</strong> qué le hace una edición o redacción del derivado al registro original y a sus versiones es precisamente lo que queda por establecer, y es central para el piloto: sin esa respuesta no se sabe qué estaría atestiguando un testigo externo.</li>
+                <li><strong>Efecto sobre el registro original y sus versiones:</strong> qué le hace una edición o redacción del derivado al registro original y a sus versiones es precisamente lo que queda por establecer, y es central para el piloto: sin esa respuesta no se sabe qué estaría atestiguando el Testigo del piloto —un módulo de extensión en proceso, no un lector externo (ver el diseño v0.2 en la sección 03).</li>
               </ul>
               <p>Además, la trazabilidad del origen de cada ítem no estaba expuesta por API (RFC de Chronicle). La integridad de Connectome es de <em>inspeccionabilidad</em>, no de <em>evidencia criptográfica</em>. Y la coincidencia en el primitivo no implica equivalencia: Connectome conserva historia; StarkCore pretende preservar evidencia verificable. Son propósitos diferentes — un archivo append-only, blobs SHA-256 y un ledger encadenado por hash no ofrecen automáticamente las mismas garantías. Esta es la primera corrección a la tabla preliminar: el «por investigar» se resuelve como PARCIAL.</p>
               <p class="srcs">Fuentes: <a href="https://animalabs.ai/connectome/">animalabs.ai/connectome</a> · <a href="https://socket.dev/npm/package/@animalabs/chronicle">socket.dev — paquete Chronicle</a> · <a href="https://github.com/anima-research/chronicle/commit/9fdd1d95a572ef27228f0a8d644177a3ff8ee5f5">RFC de Chronicle (commit en GitHub)</a>.</p>
@@ -734,7 +734,7 @@
               </div>
               <div class="dim-cell">
                 <div class="who who-stark">STARKCORE <span class="chip chip-enc">SEGÚN ENCARGO</span></div>
-                <p>Contratos de transición y gates de autorización.</p>
+                <p>Contratos de transición y autorización separada de la validez; en el piloto sobre Connectome (v0.2), esa autorización se realiza como detector posterior, sin veto previo (ver sección 03).</p>
               </div>
             </div>
             <button type="button" class="dim-toggle" aria-expanded="false">Ver detalle y fuentes</button>
@@ -829,9 +829,9 @@
             <p style="margin-top:8px;">El archivo de eventos de Chronicle es append-only según su propia documentación y ya enlaza registros causalmente; añadir encadenamiento por hash y un procedimiento de verificación podría convertir su archivo inspeccionable en evidencia resistente a manipulación. Es el aporte potencial más directo y menos invasivo: no cambiaría la memoria, cambiaría su probidad. Potencial, no demostrado: nadie lo ha construido ni medido sobre Chronicle.</p>
           </div>
           <div class="mech-item">
-            <h4>Separación VALID ≠ AUTHORIZED y gate previo a la ejecución</h4>
-            <p><span class="chip chip-enc">APORTE POTENCIAL — SUJETO A COMPATIBILIDAD</span></p>
-            <p style="margin-top:8px;">Un gate StarkCore entre la propuesta de herramienta del agente y su ejecución —con la política como autoridad raíz— es un aporte potencial, sujeto a que exista un punto de interposición compatible en connectome-host sin modificar el proyecto original. Las afirmaciones sobre el comportamiento actual de <span class="mono">allowedTools</span> y sus exenciones provienen de un README espejo y están pendientes de referencia directa al repositorio upstream (sección 02), así que el gate se propone contra el modelo general verificado —autorización por configuración del operador—, no contra una conclusión de seguridad ya cerrada.</p>
+            <h4>Separación VALID ≠ AUTHORIZED — detector de autorización (diseño del piloto v0.2)</h4>
+            <p><span class="chip chip-enc">DETECCIÓN POSTERIOR — SIN VETO PREVIO (T0 RESUELTO)</span></p>
+            <p style="margin-top:8px;">En v0.1 esto se planteaba como un gate previo a la ejecución. <strong>La v0.2 lo resolvió con un no (T0): no existe punto de veto previo al despacho para un componente externo sin modificar Connectome</strong> — se evaluaron seis candidatos contra fuentes primarias upstream (despacho y <span class="mono">allowedTools</span>, interfaz de módulo, hooks MCPL, <span class="mono">tool_result_guard</span>, gate de connectome-host y trazas de observabilidad) y ninguno es un veto. El mecanismo se redefine como <strong>Detector de autorización</strong>: un auditor posterior que observa la ejecución (trazas del framework + registros de Chronicle), la compara con la política raíz y atestigua <span class="mono">AUTHORIZED</span> o <span class="mono">UNAUTHORIZED-VIOLATION</span> después del hecho. <strong>No impide ninguna ejecución</strong>: la garantía de autorización del piloto ya no es ejecución/prevención, sino detección y atestación.</p>
           </div>
           <div class="mech-item">
             <h4>DENY terminal y no auto-autorización, aplicados a la memoria</h4>
@@ -863,11 +863,46 @@
           </div>
           <div class="rung">
             <div class="lvl">Colaboración acotada<span class="cost">PILOTO VERIFICABLE</span></div>
-            <div class="desc"><p>Un piloto mínimo y falsable que responde <strong>una sola pregunta</strong>: ¿puede StarkCore añadir garantías verificables de integridad y autorización a Chronicle y connectome-host <strong>sin alterar la auto-autoría de Connectome</strong>? La prueba se hace primero en un <strong>adaptador externo, sin modificar el proyecto original</strong>. Criterio de éxito: demostrarlo en el adaptador. La complementariedad arquitectónica está argumentada, pero la compatibilidad técnica y el interés de Anima todavía no están demostrados.</p></div>
+            <div class="desc"><p>Un piloto mínimo y falsable que responde <strong>una sola pregunta</strong>: ¿puede StarkCore añadir garantías verificables de integridad y autorización a Chronicle y connectome-host <strong>sin alterar la auto-autoría de Connectome</strong>? La prueba se hace primero en un <strong>adaptador externo, sin modificar el proyecto original</strong>. Su diseño ya va por la <strong>v0.2</strong> (detalle abajo): T0 se resolvió con un no —no hay veto previo—, así que la autorización se prueba como <strong>detector posterior</strong>, no como gate que impide. La complementariedad arquitectónica está argumentada, pero la compatibilidad técnica y el interés de Anima todavía no están demostrados.</p></div>
           </div>
           <div class="rung">
             <div class="lvl">Propuesta de interoperabilidad<span class="cost">SOLO SI EL PILOTO LO JUSTIFICA</span></div>
             <div class="desc"><p>Si el adaptador funciona, formular una propuesta de interoperabilidad entre las dos arquitecturas. No es una fusión de proyectos ni una integración directa: es una <strong>prueba de frontera</strong> entre dos arquitecturas que se mantienen separadas — Connectome conserva la auto-autoría de la memoria; StarkCore aporta la capa de garantías desde fuera.</p></div>
+          </div>
+        </div>
+
+        <h3 class="sub">El piloto según su diseño v0.2 (5 de diciembre de 2026)</h3>
+        <p style="color:var(--ink-2); max-width:74ch;">
+          La v0.2 del diseño no cambia la pregunta del piloto ni adelanta la propuesta de
+          interoperabilidad: cambia lo que la investigación upstream resolvió, y reescribe lo que
+          refutó. La v0.1 queda intacta como documento; lo que sigue es lo que la v0.2 decidió.
+        </p>
+        <div class="trio">
+          <div class="box">
+            <h4>T0 resuelto: no hay veto — el Gate pasa a Detector</h4>
+            <ul>
+              <li><strong>T0 — RESUELTO, con un no.</strong> No existe punto de veto previo al despacho para un componente externo sin modificar Connectome. Se evaluaron <strong>seis candidatos</strong> contra fuentes primarias upstream: despacho y <span class="mono">allowedTools</span>, interfaz de módulo, hooks MCPL, <span class="mono">tool_result_guard</span>, gate de connectome-host y trazas de observabilidad. Ninguno es un veto.</li>
+              <li><strong>Detector de autorización.</strong> El antiguo Gate se redefine: auditor posterior que observa la ejecución (trazas + registros de Chronicle), la compara con la política raíz y atestigua <span class="mono">AUTHORIZED</span> o <span class="mono">UNAUTHORIZED-VIOLATION</span> después del hecho. No impide ninguna ejecución.</li>
+              <li><strong>Tests redefinidos.</strong> T6–T11 pasan de prevención a <strong>detección</strong>; <strong>T14</strong> (evasión del adaptador) es el test primario de autorización.</li>
+              <li><strong>Veredicto en tres términos:</strong> integridad <strong>sí</strong>, autorización <strong>no</strong> como ejecución, detección <strong>sí</strong> como garantía parcial.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>El Testigo cambia de acoplamiento</h4>
+            <ul>
+              <li>Chronicle admite <strong>un solo proceso</strong>: mientras el host corre, un segundo proceso no puede abrir el almacén en vivo. El Testigo ya no se dibuja como un proceso externo leyendo el log.</li>
+              <li>El acoplamiento viable es un <strong>módulo de extensión declarado en la receta del piloto</strong> (clave <span class="mono">extensions</span> de connectome-host), <strong>en proceso</strong>, por un punto de extensión documentado — <strong>sin modificar ningún archivo de Connectome</strong>.</li>
+              <li>Desde ahí suscribe trazas y lee el almacén por las interfaces públicas; el ledger de evidencia de StarkCore sigue siendo externo a Connectome.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>Versiones fijadas y [VERIFICAR] residuales</h4>
+            <ul>
+              <li><strong>Versiones fijadas del piloto</strong> (registro npm, <span class="mono">latest</span> al 2026-12-05): connectome-host <span class="mono">0.30.0</span> · agent-framework <span class="mono">0.36.0</span> · chronicle <span class="mono">0.8.0</span> · context-manager <span class="mono">0.29.0</span> · membrane <span class="mono">0.10.4</span>.</li>
+              <li><strong>V-R1 [VERIFICAR]</strong> — clave exacta de ubicación de la extensión en la receta: <span class="mono">path</span> (pruebas del host) vs. <span class="mono">source</span> (README del host). Se resuelve leyendo el esquema de la versión fijada en T0.</li>
+              <li><strong>V-R2 [VERIFICAR]</strong> — contenido exacto de los comandos ApiServer <span class="mono">store.*</span> y <span class="mono">events.*</span> para un cliente externo. No bloquea: la vía primaria de observación es en proceso.</li>
+              <li><strong>V-R3 [VERIFICAR]</strong> — qué rastro deja una llamada rechazada en despacho por <span class="mono">allowedTools</span>: registro en Chronicle, traza <span class="mono">tool:failed</span>, o ninguno. Se resuelve ejecutando el caso de rechazo en T0.</li>
+            </ul>
           </div>
         </div>
 
