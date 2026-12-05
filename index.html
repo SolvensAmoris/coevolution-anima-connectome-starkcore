@@ -326,10 +326,12 @@
         </div>
         <h1>Coevolution, Anima, Connectome y StarkCore: el mapa comparativo</h1>
         <p class="lede">
-          Anima/Connectome resuelve la <strong>continuidad</strong>: que un agente tenga pasado, memoria
-          e historia usable. StarkCore resuelve la <strong>confianza autorizada</strong>: que una acción
-          esté autorizada por una política, independientemente de que funcione, con evidencia verificable.
-          Son capas ortogonales — y esa ortogonalidad es el hallazgo central de este mapa.
+          Anima/Connectome aporta la <strong>continuidad</strong>: que un agente tenga pasado, memoria
+          e historia usable. StarkCore, según la arquitectura descrita en este encargo, separa
+          <strong>validez y autorización</strong> y aporta evidencia verificable. Son capas ortogonales —
+          y esa ortogonalidad es el hallazgo central de este mapa. <strong>Alcance del piloto v0.2:</strong>
+          el adaptador solo puede detectar y atestiguar desviaciones después de la ejecución; no autoriza
+          ni bloquea acciones.
         </p>
         <p class="scope-note">
           Alcance: investigación de arquitectura y estrategia. No es una auditoría de código, no evalúa
@@ -803,15 +805,7 @@
           <h2 class="sec-title">Identificar oportunidades</h2>
         </div>
         <p class="sec-intro">
-          Hay complementariedad técnica genuina y ortogonal: <strong>Connectome es la memoria que
-          StarkCore no tiene; StarkCore es la autorización verificable que Connectome no tiene.</strong>
-          Ninguno invade el territorio del otro si se integran como capas: Connectome seguiría decidiendo
-          <em>qué recuerda</em> el agente; StarkCore decidiría <em>qué puede hacer</em> con ello y dejaría
-          evidencia de que lo hizo con permiso. Precisión estratégica: esto es complementariedad
-          arquitectónica argumentada, no una carencia que Anima haya reconocido como demanda. Anima
-          reconoce la necesidad de cooperación, representación y evaluación independiente en ciertos
-          conflictos; <strong>no ha declarado que necesite un ledger externo ni una política de
-          autorización como la de StarkCore</strong>.
+          Hay complementariedad arquitectónica potencial y ortogonal: <strong>Connectome aporta la memoria persistente que StarkCore no proporciona; StarkCore aporta una arquitectura de evidencia y separación entre validez y autorización que Connectome no documenta.</strong> En el piloto v0.2, sin embargo, el adaptador no decide qué puede hacer el agente: observa la ejecución, la contrasta después con una política y deja evidencia de conformidad o violación. Precisión estratégica: esto es complementariedad arquitectónica argumentada, no una carencia que Anima haya reconocido como demanda. Anima reconoce la necesidad de cooperación, representación y evaluación independiente en ciertos conflictos; <strong>no ha declarado que necesite un ledger externo ni una política de autorización como la de StarkCore</strong>.
         </p>
 
         <h3 class="sub">Cinco mecanismos de StarkCore: qué capacidad de propuesta tiene cada uno</h3>
@@ -876,6 +870,8 @@
           La v0.2 del diseño no cambia la pregunta del piloto ni adelanta la propuesta de
           interoperabilidad: cambia lo que la investigación upstream resolvió, y reescribe lo que
           refutó. La v0.1 queda intacta como documento; lo que sigue es lo que la v0.2 decidió.
+          <strong>Este bloque describe el alcance y los criterios del diseño; no afirma que T6–T11
+          o T14 ya se hayan ejecutado ni superado.</strong>
         </p>
         <div class="trio">
           <div class="box">
@@ -884,7 +880,7 @@
               <li><strong>T0 — RESUELTO, con un no.</strong> No existe punto de veto previo al despacho para un componente externo sin modificar Connectome. Se evaluaron <strong>seis candidatos</strong> contra fuentes primarias upstream: despacho y <span class="mono">allowedTools</span>, interfaz de módulo, hooks MCPL, <span class="mono">tool_result_guard</span>, gate de connectome-host y trazas de observabilidad. Ninguno es un veto.</li>
               <li><strong>Detector de autorización.</strong> El antiguo Gate se redefine: auditor posterior que observa la ejecución (trazas + registros de Chronicle), la compara con la política raíz y atestigua <span class="mono">AUTHORIZED</span> o <span class="mono">UNAUTHORIZED-VIOLATION</span> después del hecho. No impide ninguna ejecución.</li>
               <li><strong>Tests redefinidos.</strong> T6–T11 pasan de prevención a <strong>detección</strong>; <strong>T14</strong> (evasión del adaptador) es el test primario de autorización.</li>
-              <li><strong>Veredicto en tres términos:</strong> integridad <strong>sí</strong>, autorización <strong>no</strong> como ejecución, detección <strong>sí</strong> como garantía parcial.</li>
+              <li><strong>Veredicto del diseño, no resultado experimental:</strong> integridad <strong>sí, como propiedad que el ledger externo pretende aportar</strong>; autorización <strong>no, como permiso o veto previo</strong>; detección <strong>sí, como clasificación retrospectiva y garantía parcial prevista</strong>. El estado <span class="mono">AUTHORIZED</span> significa conformidad detectada después del hecho, no autorización previa.</li>
             </ul>
           </div>
           <div class="box">
