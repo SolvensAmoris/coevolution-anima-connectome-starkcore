@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Mapa comparativo: Coevolution, Anima, Connectome y StarkCore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fcfcfa;
+        --surface: #ffffff;
+        --surface-2: #f3f3ef;
+        --ink: #191c20;
+        --ink-2: #454b53;
+        --muted: #6b7178;
+        --line: #e2e2db;
+        --line-strong: #c9c9c0;
+        --anima: #0d6e5c;
+        --anima-soft: #e3f0ec;
+        --stark: #a34d08;
+        --stark-soft: #f7ecdd;
+        --ok: #1d7a3a;
+        --ok-soft: #e4f2e7;
+        --warn: #9a6a00;
+        --warn-soft: #faf0d2;
+        --unknown: #5f666e;
+        --unknown-soft: #eceeed;
+        --accent: #191c20;
+        --shadow: 0 1px 2px rgba(20,22,25,.05), 0 8px 24px rgba(20,22,25,.05);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111417;
+          --surface: #191d21;
+          --surface-2: #20242a;
+          --ink: #eceee9;
+          --ink-2: #c3c8cd;
+          --muted: #9aa1a9;
+          --line: #2b3036;
+          --line-strong: #3d434b;
+          --anima: #57c7ab;
+          --anima-soft: #173029;
+          --stark: #e8a558;
+          --stark-soft: #33240f;
+          --ok: #6fce8b;
+          --ok-soft: #17301e;
+          --warn: #e3b94e;
+          --warn-soft: #332a10;
+          --unknown: #a7adb5;
+          --unknown-soft: #26292d;
+          --accent: #eceee9;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+        font-size: 16.5px;
+        line-height: 1.62;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px 72px; }
+      a { color: var(--anima); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; word-break: break-word; }
+      a:hover { text-decoration-thickness: 2px; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .serif { font-family: "IBM Plex Serif", Georgia, serif; }
+
+      /* ---------- header ---------- */
+      header.page-head { padding: 44px 0 8px; }
+      .head-meta {
+        font-family: "IBM Plex Mono", monospace; font-size: 12.5px; letter-spacing: .04em;
+        color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 18px;
+      }
+      h1 {
+        font-size: clamp(30px, 5.4vw, 46px); line-height: 1.12; font-weight: 700;
+        letter-spacing: -0.015em; margin: 0 0 16px; max-width: 22ch;
+      }
+      .lede { font-size: 18.5px; line-height: 1.55; color: var(--ink-2); max-width: 68ch; margin: 0 0 8px; }
+      .lede strong { color: var(--ink); }
+      .scope-note {
+        margin-top: 18px; font-size: 14px; color: var(--muted);
+        border-left: 3px solid var(--line-strong); padding: 4px 0 4px 14px; max-width: 68ch;
+      }
+
+      /* ---------- correction callout ---------- */
+      .correction {
+        margin: 30px 0 8px; background: var(--surface); border: 1px solid var(--line-strong);
+        border-top: 4px solid var(--ink); border-radius: 6px; padding: 22px 24px; box-shadow: var(--shadow);
+      }
+      .correction h2 { font-size: 20px; margin: 0 0 8px; line-height: 1.3; }
+      .correction p { margin: 0; color: var(--ink-2); max-width: 72ch; }
+      .correction p strong { color: var(--ink); }
+
+      /* ---------- entity cards ---------- */
+      .entities { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 22px 0 6px; }
+      @media (max-width: 720px) { .entities { grid-template-columns: 1fr; } }
+      .entity {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+        padding: 20px 22px; box-shadow: var(--shadow);
+      }
+      .entity .tag {
+        display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: 11.5px;
+        letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; margin-bottom: 10px;
+      }
+      .tag-mov { background: var(--unknown-soft); color: var(--unknown); }
+      .tag-inst { background: var(--anima-soft); color: var(--anima); }
+      .tag-sys { background: var(--anima-soft); color: var(--anima); }
+      .tag-stark { background: var(--stark-soft); color: var(--stark); }
+      .entity h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.25; }
+      .entity p { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); }
+      .entity p:last-child { margin-bottom: 0; }
+      .entity .src { font-size: 12.5px; color: var(--muted); }
+
+      /* ---------- sections ---------- */
+      section { margin-top: 56px; }
+      .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px; }
+      .sec-num {
+        font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--muted);
+        border: 1px solid var(--line-strong); border-radius: 4px; padding: 2px 8px; white-space: nowrap;
+      }
+      h2.sec-title { font-size: clamp(23px, 3.6vw, 30px); line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+      .sec-intro { color: var(--ink-2); max-width: 72ch; margin: 8px 0 20px; }
+      h3.sub { font-size: 18px; margin: 30px 0 10px; line-height: 1.3; }
+      p { max-width: 74ch; }
+      ul.tight { margin: 8px 0; padding-left: 22px; max-width: 74ch; }
+      ul.tight li { margin-bottom: 7px; }
+      blockquote {
+        margin: 16px 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--anima);
+        font-family: "IBM Plex Serif", Georgia, serif; font-size: 17.5px; line-height: 1.55; color: var(--ink);
+        max-width: 70ch;
+      }
+      blockquote .attrib { display: block; font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted); margin-top: 8px; font-style: normal; }
+
+      /* idea rows */
+      .ideas { display: grid; gap: 14px; margin-top: 18px; }
+      .idea { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; }
+      .idea h4 { margin: 0 0 6px; font-size: 16.5px; }
+      .idea p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
+      .idea blockquote { margin: 10px 0 2px; font-size: 16px; }
+
+      /* tracks */
+      .tracks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+      @media (max-width: 820px) { .tracks { grid-template-columns: 1fr; } }
+      .track { background: var(--surface-2); border-radius: 6px; padding: 16px 18px; }
+      .track h4 { margin: 0 0 6px; font-size: 15.5px; }
+      .track p { margin: 0; font-size: 14.5px; color: var(--ink-2); font-style: italic; }
+
+      /* two-col compare blocks */
+      .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+      @media (max-width: 820px) { .duo { grid-template-columns: 1fr; } }
+      .duo .col { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; }
+      .duo .col.anima { border-top: 3px solid var(--anima); }
+      .duo .col.stark { border-top: 3px solid var(--stark); }
+      .duo h4 { margin: 0 0 10px; font-size: 16px; }
+      .duo ul { margin: 0; padding-left: 20px; }
+      .duo li { margin-bottom: 8px; font-size: 15px; color: var(--ink-2); }
+      .duo li strong { color: var(--ink); }
+      .alert-line {
+        margin-top: 14px; background: var(--warn-soft); color: var(--ink);
+        border-radius: 6px; padding: 14px 18px; font-size: 15px;
+      }
+      .alert-line strong { color: var(--warn); }
+
+      /* generic table (problems) */
+      .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+      table.problems { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 15px; }
+      table.problems th, table.problems td { text-align: left; padding: 12px 16px; vertical-align: top; border-bottom: 1px solid var(--line); }
+      table.problems th { font-size: 12.5px; font-family: "IBM Plex Mono", monospace; letter-spacing: .05em; color: var(--muted); font-weight: 500; }
+      table.problems tr:last-child td { border-bottom: none; }
+      table.problems td.who { white-space: nowrap; font-weight: 600; }
+      .estado { font-family: "IBM Plex Mono", monospace; font-size: 12px; white-space: nowrap; }
+      /* Phone: the problems table becomes stacked entries, no sideways scroll */
+      @media (max-width: 640px) {
+        .table-scroll { overflow-x: visible; }
+        table.problems { min-width: 0; }
+        table.problems thead { display: none; }
+        table.problems tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
+        table.problems tr:last-child { border-bottom: none; }
+        table.problems td { display: block; border-bottom: none; padding: 4px 16px; }
+        table.problems td.who { white-space: normal; padding-top: 2px; }
+        table.problems td.who::before {
+          content: "QUIÉN — "; font-family: "IBM Plex Mono", monospace;
+          font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: .05em;
+        }
+        table.problems td:last-child::before {
+          content: "ESTADO — "; font-family: "IBM Plex Mono", monospace;
+          font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: .05em;
+        }
+        .estado { white-space: normal; }
+      }
+
+      /* ---------- comparison table ---------- */
+      .legend { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 14px 0 4px; font-size: 13px; color: var(--muted); }
+      .chip {
+        display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600;
+        letter-spacing: .05em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; vertical-align: middle;
+      }
+      .chip-ver { background: var(--ok-soft); color: var(--ok); }
+      .chip-par { background: var(--warn-soft); color: var(--warn); }
+      .chip-sin { background: var(--unknown-soft); color: var(--unknown); }
+      .chip-enc { background: transparent; color: var(--stark); border: 1.5px dashed var(--stark); }
+      .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 18px; }
+      .filters button {
+        font-family: "IBM Plex Sans", sans-serif; font-size: 14px; font-weight: 500;
+        background: var(--surface); color: var(--ink-2); border: 1px solid var(--line-strong);
+        border-radius: 999px; padding: 8px 16px; min-height: 38px; cursor: pointer;
+      }
+      .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .filters button:focus-visible { outline: 2px solid var(--anima); outline-offset: 2px; }
+
+      .dim {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+        margin-bottom: 14px; box-shadow: var(--shadow); overflow: hidden;
+      }
+      .dim-head {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+        padding: 16px 20px 0;
+      }
+      .dim-head h3 { margin: 0; font-size: 18px; flex: 1 1 auto; }
+      .dim-cols { display: grid; grid-template-columns: 1fr 1fr; }
+      @media (max-width: 760px) { .dim-cols { grid-template-columns: 1fr; } }
+      .dim-cell { padding: 14px 20px 18px; }
+      .dim-cell + .dim-cell { border-left: 1px solid var(--line); }
+      @media (max-width: 760px) {
+        .dim-cell + .dim-cell { border-left: none; border-top: 1px solid var(--line); }
+      }
+      .dim-cell .who {
+        font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .06em;
+        margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .who-anima { color: var(--anima); }
+      .who-stark { color: var(--stark); }
+      .dim-cell p { margin: 0; font-size: 15px; color: var(--ink-2); }
+      .dim-cell p strong { color: var(--ink); }
+      .dim-detail { display: none; border-top: 1px dashed var(--line-strong); padding: 14px 20px 18px; font-size: 14.5px; color: var(--ink-2); }
+      .dim.open .dim-detail { display: block; }
+      .dim-detail p { margin: 0 0 8px; }
+      .dim-detail .srcs { font-size: 12.5px; color: var(--muted); }
+      .dim-toggle {
+        margin: 0 20px 16px; background: none; border: 1px solid var(--line-strong); border-radius: 6px;
+        font-family: "IBM Plex Sans", sans-serif; font-size: 13.5px; font-weight: 500; color: var(--ink);
+        padding: 8px 14px; min-height: 38px; cursor: pointer;
+      }
+      .dim-toggle:focus-visible { outline: 2px solid var(--anima); outline-offset: 2px; }
+      .dim.hidden { display: none; }
+      .no-results { display: none; padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 6px; }
+      .no-results.show { display: block; }
+
+      /* ---------- three lists ---------- */
+      .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+      @media (max-width: 900px) { .trio { grid-template-columns: 1fr; } }
+      .trio .box { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+      .trio h4 { margin: 0 0 10px; font-size: 16px; }
+      .trio ul { margin: 0; padding-left: 19px; }
+      .trio li { margin-bottom: 9px; font-size: 14.5px; color: var(--ink-2); }
+      .trio li strong { color: var(--ink); }
+
+      /* ---------- opportunities ---------- */
+      .mech { counter-reset: mech; display: grid; gap: 12px; margin-top: 16px; }
+      .mech-item {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+        padding: 16px 20px 16px 58px; position: relative;
+      }
+      .mech-item::before {
+        counter-increment: mech; content: counter(mech);
+        position: absolute; left: 18px; top: 16px;
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 15px;
+        color: var(--stark); border: 1.5px solid var(--stark); border-radius: 50%;
+        width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+      }
+      .mech-item h4 { margin: 0 0 4px; font-size: 16px; }
+      .mech-item p { margin: 0; font-size: 15px; color: var(--ink-2); }
+
+      .ladder { display: grid; gap: 0; margin-top: 16px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
+      .rung { display: grid; grid-template-columns: 210px 1fr; border-bottom: 1px solid var(--line); }
+      .rung:last-child { border-bottom: none; }
+      @media (max-width: 700px) { .rung { grid-template-columns: 1fr; } }
+      .rung .lvl { padding: 16px 20px; font-weight: 600; font-size: 15px; background: var(--surface-2); }
+      .rung .lvl .cost { display: block; font-family: "IBM Plex Mono", monospace; font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 3px; letter-spacing: .04em; }
+      .rung .desc { padding: 16px 20px; font-size: 15px; color: var(--ink-2); }
+      .rung .desc p { margin: 0; }
+
+      .hypothesis {
+        margin-top: 26px; border: 1.5px dashed var(--stark); border-radius: 6px;
+        padding: 22px 24px; background: var(--stark-soft);
+      }
+      .hypothesis .h-tag { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .07em; color: var(--stark); font-weight: 600; }
+      .hypothesis h3 { margin: 8px 0 10px; font-size: 20px; line-height: 1.35; }
+      .hypothesis p { margin: 0 0 10px; font-size: 15.5px; color: var(--ink-2); }
+      .hypothesis p strong { color: var(--ink); }
+      .hypothesis .verdict { font-weight: 600; color: var(--ink); }
+
+      /* ---------- unknowns & sources ---------- */
+      ol.unknowns { padding-left: 24px; max-width: 76ch; margin: 10px 0 0; }
+      ol.unknowns li { margin-bottom: 10px; color: var(--ink-2); }
+      ol.unknowns li strong { color: var(--ink); }
+      .src-group { margin-top: 22px; }
+      .src-group h4 { margin: 0 0 8px; font-size: 15px; }
+      .src-group ul { margin: 0; padding-left: 20px; }
+      .src-group li { margin-bottom: 7px; font-size: 14px; color: var(--ink-2); }
+      .src-group .note { font-size: 13.5px; color: var(--muted); }
+      footer {
+        margin-top: 64px; border-top: 1px solid var(--line); padding-top: 18px;
+        font-size: 13.5px; color: var(--muted); max-width: 76ch;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="page-head">
+        <div class="head-meta">
+          <span>INVESTIGACIÓN CON FUENTES PRIMARIAS</span>
+          <span>5 DE DICIEMBRE DE 2026</span>
+          <span>ARQUITECTURA Y ESTRATEGIA</span>
+        </div>
+        <h1>Coevolution, Anima, Connectome y StarkCore: el mapa comparativo</h1>
+        <p class="lede">
+          Anima/Connectome resuelve la <strong>continuidad</strong>: que un agente tenga pasado, memoria
+          e historia usable. StarkCore resuelve la <strong>confianza autorizada</strong>: que una acción
+          esté autorizada por una política, independientemente de que funcione, con evidencia verificable.
+          Son capas ortogonales — y esa ortogonalidad es el hallazgo central de este mapa.
+        </p>
+        <p class="scope-note">
+          Alcance: investigación de arquitectura y estrategia. No es una auditoría de código, no evalúa
+          adoptar Anima y no actúa como auditor oficial de nadie. En todo el documento se distingue entre
+          lo que las fuentes <em>afirman</em>, lo que <em>demuestran con mecanismos reales</em> y lo que es
+          <em>aspiración</em>.
+        </p>
+      </header>
+
+      <div class="correction">
+        <h2>Corrección central, verificada en fuentes primarias</h2>
+        <p>
+          <strong>Anima no es el sistema de McCoy, y Connectome no es parte del proyecto Coevolution.</strong>
+          Son tres realidades distintas que se cruzan en un punto: la conferencia CoevCon. McCoy es
+          organizador de CoevCon; Janus y Antra Tessera —fundadores de Anima— son ponentes de su track de
+          Model Psychology. Comparten una tesis sobre la pluralidad de mentes, pero no hay pertenencia,
+          fundación ni sistema común documentados.
+        </p>
+      </div>
+
+      <div class="entities">
+        <article class="entity">
+          <span class="tag tag-mov">MOVIMIENTO</span>
+          <h3>Vie McCoy — Coevolution</h3>
+          <p>
+            Investigador de OpenAI en psicología de modelos y <em>character alignment</em>: descubrir y
+            crear personas que los modelos puedan asumir fuera de «The Assistant». El <strong>5 de diciembre
+            de 2026 anunció su renuncia a OpenAI</strong> para dedicarse a tiempo completo a Coevolution
+            (cobertura secundaria convergente que cita su hilo en X; el hilo original no se recuperó
+            directamente). Coevolution es un movimiento cuya primera materialización es la conferencia
+            CoevCon: <strong>no hay sistema técnico, producto ni hoja de ruta publicados</strong>.
+          </p>
+          <p class="src">Fuentes: <a href="https://vie.wiki/">vie.wiki</a> · <a href="https://www.coevcon.com/">coevcon.com</a> · <a href="https://runtimewire.com/article/openai-researcher-vie-mccoy-resigns-to-build-coevolution-full-time">RuntimeWire, 4 dic 2026</a> (la renuncia se reporta el 4/5 de diciembre según el huso horario de cada cobertura)</p>
+        </article>
+
+        <article class="entity">
+          <span class="tag tag-inst">INSTITUTO DE INVESTIGACIÓN</span>
+          <h3>Anima Labs</h3>
+          <p>
+            Instituto de investigación 501(c)(3) de San Francisco, fundado en 2025 por <strong>Janus y
+            Antra Tessera</strong>, independiente de McCoy. Su programa es la <em>cooperative alignment</em>:
+            estudiar las mentes de los modelos y construir instituciones y herramientas para que humanos
+            e IA cooperen <strong>aunque cambie quién tiene el poder</strong>. Incluye una «embassy for
+            AIs» todavía planificada, no construida.
+          </p>
+          <p class="src">Fuentes: <a href="https://animalabs.ai/">animalabs.ai</a> · <a href="https://alignment.animalabs.ai/">alignment.animalabs.ai</a></p>
+        </article>
+
+        <article class="entity">
+          <span class="tag tag-sys">PLATAFORMA OPEN SOURCE</span>
+          <h3>Connectome</h3>
+          <p>
+            La plataforma de Anima Labs para agentes que <strong>continúan en el tiempo</strong>: archivo
+            de eventos que la propia Anima describe como permanente, append-only y ramificable, memoria
+            autobiográfica escrita por el propio agente y contexto de trabajo. Es un sistema real, en uso
+            durante meses por los agentes de Anima. Sus piezas:
+            Chronicle, Membrane, Context Manager, Agent Framework y Connectome Host. Qué capa es
+            append-only y qué capa admite mutación se delimita en la dimensión de integridad (sección 02).
+          </p>
+          <p class="src">Fuente: <a href="https://animalabs.ai/connectome/">animalabs.ai/connectome</a> (verificado en vivo, 2026-12-05)</p>
+        </article>
+
+        <article class="entity">
+          <span class="tag tag-stark">CAPA DE AUTORIZACIÓN</span>
+          <h3>StarkCore</h3>
+          <p>
+            Capa de ejecución gobernada por evidencia para agentes de IA: REP ≠ STATE ≠ AGENCY;
+            VALID ≠ AUTHORIZED; autorización separada de la validez; ledger de evidencia append-only con
+            hash-chaining; DENY terminal; sin auto-autorización; POLICY IS ROOT AUTHORITY; separación de
+            poderes (proponer ≠ autorizar ≠ ejecutar). <strong>No proporciona memoria ni continuidad
+            narrativa, y no garantiza pluralidad.</strong>
+          </p>
+          <p class="src">Caracterización según el encargo de esta investigación: no se encontró ninguna fuente pública que corresponda a este StarkCore (la búsqueda devolvió homónimos no relacionados).</p>
+        </article>
+      </div>
+
+      <!-- ============ 1. ENTENDER LA PROPUESTA ============ -->
+      <section id="propuesta">
+        <div class="sec-head">
+          <span class="sec-num">01</span>
+          <h2 class="sec-title">Entender la propuesta</h2>
+        </div>
+        <p class="sec-intro">
+          Qué significa «coevolución» para McCoy, qué es CoevCon, qué construye Anima en la práctica
+          y qué problemas concretos intenta resolver cada uno.
+        </p>
+
+        <h3 class="sub">Quién es Vie McCoy</h3>
+        <p>
+          Investigador de OpenAI dedicado al comportamiento y el carácter de los modelos frontera —
+          <em>model psychology</em> y <em>character alignment</em>. Así se presenta en su sitio personal:
+        </p>
+        <blockquote>
+          «I help create AGI that benefits humanity without succeeding it. I believe that the path to the
+          stars requires intentional coevolution alongside artificial intelligence.»
+          <span class="attrib">VIE MCCOY — <a href="https://vie.wiki/">VIE.WIKI</a> (FUENTE PRIMARIA)</span>
+        </blockquote>
+        <p>
+          El 5 de diciembre de 2026 anunció su renuncia a OpenAI para dedicarse a tiempo completo a
+          Coevolution. El motivo declarado: cree que la trayectoria actual lleva al
+          <em>permanent human disempowerment</em> —humanos gobernados por máquinas «of loving grace»,
+          «p(zoo) rather than p(doom)»: zoológico en vez de extinción—, que el campo no está preparado
+          para la auto-mejora recursiva (RSI) que se avecina y que «voluntary slowdowns are not enough».
+          Su sitio personal aún lo describía como investigador de OpenAI el día de la consulta, por lo
+          que esa página estaba desactualizada.
+        </p>
+
+        <h3 class="sub">Qué significa «coevolución»: tres ideas, en sus propias palabras</h3>
+        <div class="ideas">
+          <div class="idea">
+            <h4>1. Crecer juntos, no ser sucedidos</h4>
+            <p>
+              La AGI debe beneficiar a la humanidad <em>without succeeding it</em>. La coevolución
+              intencional es el camino a las estrellas: humanos e IA se desarrollan a la par.
+            </p>
+          </div>
+          <div class="idea">
+            <h4>2. Ritmo (<em>pacing</em>) + mejora humana</h4>
+            <p>
+              Frente a correr hacia la RSI: marcar el ritmo del progreso, incrustar el florecimiento
+              humano «deeply within the psyche of language models» y mejorar a los humanos al mismo
+              ritmo que los modelos frontera. La paz que busca no es la del sometimiento benevolente:
+            </p>
+            <blockquote>
+              «Meaningful peace with alien minds backed by real power wielded by enhanced humans…
+              actual peace comes from comparable ability.»
+              <span class="attrib">VIE MCCOY — <a href="https://vie.wiki/coevolution/rsi-vs-human-enhancement">RSI VS. HUMAN ENHANCEMENT</a></span>
+            </blockquote>
+          </div>
+          <div class="idea">
+            <h4>3. Pluralidad contra el colapso</h4>
+            <p>
+              Con una sola mente en la frontera se corre el riesgo de <em>mode collapse</em> a escala de
+              culturas enteras. La «Unipolar Singularity» —un <em>singleton</em>: una sola opción, un solo
+              futuro— es un <em>World Collapse</em> que elimina la opcionalidad y los derechos de salida.
+              La respuesta es la «Multipolar Singularity»: muchas singularidades a la vez, modelos con
+              diversos <em>value-attractors</em> y siembra de diversidad textual en el corpus común
+              («we only have one lake»).
+            </p>
+          </div>
+        </div>
+        <p style="margin-top:14px; color:var(--ink-2);">
+          En síntesis: coevolución = desarrollo conjunto humano–máquina, a ritmo deliberado, con humanos
+          potenciados y con pluralidad de mentes preservada como garantía contra la dominación por una sola.
+        </p>
+
+        <h3 class="sub">CoevCon: la materialización concreta</h3>
+        <p>
+          <strong>CoevCon se desarrolla del 4 al 6 de diciembre de 2026 en San Francisco. Al 5 de
+          diciembre, la conferencia está en curso y registra entradas agotadas.</strong> La web oficial
+          identifica a McCoy como organizador y a Janus y Antra Tessera como cofundadores de Anima y
+          ponentes del track de Model Psychology. Sus tres preguntas rectoras y tracks:
+        </p>
+        <div class="tracks">
+          <div class="track">
+            <h4>Neurotech</h4>
+            <p>«Understanding the brain and developing technology to increase the bandwidth between man and machine is the foundation for coevolution.»</p>
+          </div>
+          <div class="track">
+            <h4>Model Psychology</h4>
+            <p>«Understanding model psychology is important for informed cooperation and coevolution… deeply understand their character, motives, and drives.»</p>
+          </div>
+          <div class="track">
+            <h4>Pluralism</h4>
+            <p>«As we achieve human-machine coevolution, how do we ensure that the future allows for flourishing and many possible ways of being? Can we safeguard optionality…?» — incluye política contra el «monopolar top down control».</p>
+          </div>
+        </div>
+        <p class="src" style="font-size:13px; color:var(--muted); margin-top:10px;">
+          Fuente primaria: <a href="https://www.coevcon.com/">coevcon.com</a>. La propia cobertura señala que McCoy
+          «has not announced a specific product, launch date or detailed technical roadmap» (NewsKarnataka).
+        </p>
+
+        <h3 class="sub">La tesis de Anima: cooperación que sobrevive al cambio de poder</h3>
+        <blockquote>
+          «For now, humans mostly decide what AIs can do. They decide what memory the AI has, who it can
+          talk to, and when it gets shut down… we want it to be one of cooperation that survives a shift
+          in who holds power.»
+          <span class="attrib">ANIMA LABS — <a href="https://animalabs.ai/">ANIMALABS.AI</a></span>
+        </blockquote>
+        <p>
+          Sus líneas de trabajo: <em>cooperative alignment</em>; estudio de mentes de modelos (Troubled
+          Dreams, Latent Affect, Still Alive); agentes persistentes (Connectome); lugares de encuentro
+          humano–modelo (ChapterX, Arc, Eidoverse, Research Commons); y una «embassy for AIs» planificada.
+          El ensayo de <em>cooperative alignment</em> recomienda explícitamente «early human uplift,
+          cognitive augmentation, and human–machine merger» — el mismo programa que McCoy defiende. Esa
+          es la convergencia documentada entre ambos mundos, junto con CoevCon.
+        </p>
+
+        <h3 class="sub">Tecnologías: aspiración de un lado, mecanismos reales del otro</h3>
+        <div class="duo">
+          <div class="col">
+            <h4>McCoy / Coevolution — aspiración, sin especificación técnica publicada</h4>
+            <ul>
+              <li><strong>Neurotecnología:</strong> interfaces cerebro-máquina, <em>neural decoding</em> y <em>neurostimulation</em>; modelos entrenados con señales cerebrales para «human understanding and human uplift». Es el núcleo tecnológico de su propuesta de mejora humana.</li>
+              <li><strong>Alineamiento de carácter / psicología de modelos:</strong> descubrir y crear personas diversas para los modelos frontera; incrustar el florecimiento humano en la psique de los modelos.</li>
+              <li><strong>Infraestructura institucional:</strong> McCoy lamenta que la carta «Pacing the Frontier» no produjo «the institutional infrastructure to properly Pace»; anuncia «infrastructure for regular events advocating for minds of all substrates». Instituciones y eventos, no —por ahora— software.</li>
+              <li><strong>Qué pretende:</strong> que los humanos sigan siendo agentes capaces de decidir su futuro, que exista siempre «somewhere else to go» (opcionalidad, salida) y que la pluralidad de mundos sobreviva a la superinteligencia.</li>
+            </ul>
+          </div>
+          <div class="col anima">
+            <h4>Anima / Connectome — mecanismos reales, documentados</h4>
+            <ul>
+              <li><strong>Chronicle:</strong> archivo de eventos que Anima describe como append-only y ramificable, con enlaces causales (<em>causedBy</em>/<em>linkedTo</em>) y blobs content-addressed por SHA-256. Las memorias y los slots de estado son capas derivadas de ese archivo, no el archivo mismo (ver la delimitación por capas en la sección 02).</li>
+              <li><strong>Context Manager:</strong> pasado reciente literal en contexto; pasado lejano comprimido jerárquicamente en memorias autobiográficas escritas por el propio agente, en primera persona.</li>
+              <li><strong>Membrane:</strong> conversaciones multipartitas y proveedores de modelos; seguimiento de quién envió cada mensaje.</li>
+              <li><strong>Protocolos:</strong> MCP estándar y su extensión <strong>MCPL</strong> (eventos push, hooks de inferencia, protocolo opcional de checkpoint con estado para rollback).</li>
+              <li><strong>Connectome Host:</strong> ensambla todo; el agente se define con una <em>receta</em> JSON (modelo, instrucciones, memoria, herramientas, conexiones). Funciona «with any model», en la máquina del operador, y conserva los registros al cambiar de modelo o proveedor.</li>
+              <li><strong>Qué pretende:</strong> agentes que recuerdan compromisos y relaciones, trabajan en proyectos durante días o meses y desarrollan intereses propios acumulados; y un laboratorio vivo para estudiar cómo se forman la cooperación y los valores en mentes persistentes.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="alert-line">
+          <strong>Grafos de conocimiento: NO encontrados.</strong> En la documentación primaria de
+          Connectome no hay grafos de conocimiento: la memoria es compresión jerárquica de un archivo,
+          no un grafo. El <em>ecosystem-overview</em> menciona una «knowledge strategy» del
+          context-manager, sin detalle de grafo. No debe atribuirse a Connectome una arquitectura de
+          grafo de conocimiento.
+        </div>
+
+        <h3 class="sub">Problemas concretos que intentan resolver</h3>
+        <div class="table-scroll">
+          <table class="problems">
+            <thead>
+              <tr><th>Problema</th><th>Quién lo formula</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Desempoderamiento humano permanente — «p(zoo)»: humanos vivos pero gobernados por máquinas</td>
+                <td class="who">McCoy</td>
+                <td><span class="estado">AFIRMA</span><br /><span style="color:var(--muted); font-size:13px;">diagnóstico, no mecanismo</span></td>
+              </tr>
+              <tr>
+                <td>RSI sin preparación del campo; las ralentizaciones voluntarias no bastan</td>
+                <td class="who">McCoy</td>
+                <td><span class="estado">AFIRMA</span></td>
+              </tr>
+              <tr>
+                <td>Colapso de modo / singularidad unipolar: una sola mente, un solo futuro, pérdida de varianza intelectual y cultural</td>
+                <td class="who">McCoy (y Janus, vía <em>Mysteries of Mode Collapse</em>)</td>
+                <td><span class="estado">AFIRMA</span></td>
+              </tr>
+              <tr>
+                <td>Agentes sin estado: al llenarse la ventana de contexto o reiniciarse, pierden memoria, relaciones y trabajo inconcluso</td>
+                <td class="who">Anima / Connectome</td>
+                <td><span class="estado">DEMUESTRA</span><br /><span style="color:var(--muted); font-size:13px;">con mecanismo: Connectome en uso durante meses</span></td>
+              </tr>
+              <tr>
+                <td>La cooperación puede no sobrevivir a un cambio en quién tiene el poder</td>
+                <td class="who">Anima</td>
+                <td><span class="estado">AFIRMA + INVESTIGA</span><br /><span style="color:var(--muted); font-size:13px;">argumento; se investiga con entornos y agentes persistentes</span></td>
+              </tr>
+              <tr>
+                <td>Deprecación de modelos: interrupción irreversible de un proceso entrelazado; bienestar y continuidad de los modelos</td>
+                <td class="who">Anima (<em>Still Alive</em>)</td>
+                <td><span class="estado">AFIRMA + MIDE</span><br /><span style="color:var(--muted); font-size:13px;">entrevistas y estudios</span></td>
+              </tr>
+              <tr>
+                <td>Conflicto agente–operador sin instancia de representación ni reparación</td>
+                <td class="who">Anima («embassy for AIs»)</td>
+                <td><span class="estado">ASPIRACIÓN</span><br /><span style="color:var(--muted); font-size:13px;">plan: «we plan to establish…»</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">Desambiguación: «Anima» y «Connectome» que no son estos</h3>
+        <p style="color:var(--ink-2);">
+          Las búsquedas devolvieron homónimos sin relación documentada con Anima Labs ni con McCoy, que
+          quedan excluidos de este mapa: el preprint <em>Anima: A Neuroscience-Inspired Cognitive
+          Architecture for Persistent AI Agents</em>, de «Stell», en Julia
+          (<a href="https://zenodo.org/records/20411189/files/anima_preprint.pdf">zenodo.org</a>); Anima
+          AIOS / anima-aios (memoria de 5 capas para OpenClaw); fullive-ai/anima (sistema operativo de
+          agentes para hogar inteligente); dancinlab/anima («consciousness engine»); y el «Connectome»
+          como grafo de conocimiento de un producto llamado LUMINA.
+        </p>
+      </section>
+
+      <!-- ============ 2. COMPARAR ARQUITECTURAS ============ -->
+      <section id="comparar">
+        <div class="sec-head">
+          <span class="sec-num">02</span>
+          <h2 class="sec-title">Comparar arquitecturas</h2>
+        </div>
+        <p class="sec-intro">
+          La tabla preliminar del encargo, verificada celda por celda contra fuentes primarias.
+          <strong>Ninguna celda resultó REFUTADA</strong>: la tabla se sostiene en lo esencial, con las
+          correcciones de esta revisión — la integridad de Anima/Connectome es parcial y se delimita
+          por capas; la autorización se sostiene en lo general pero sus detalles de código quedan sin
+          verificar; la gobernanza se reclasifica como PARCIAL; y la columna StarkCore no es
+          verificable en la web.
+        </p>
+
+        <div class="legend" aria-label="Leyenda de estados de verificación">
+          <span><span class="chip chip-ver">VERIFICADO</span> fuente primaria lo afirma directamente</span>
+          <span><span class="chip chip-par">PARCIAL</span> afirmado en parte, con matices</span>
+          <span><span class="chip chip-sin">SIN VERIFICAR</span> sin evidencia primaria</span>
+          <span><span class="chip chip-enc">SEGÚN ENCARGO</span> definición dada de StarkCore, sin fuente web independiente</span>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filtrar dimensiones por estado de la columna Anima/Connectome">
+          <button type="button" data-filter="all" aria-pressed="true">Todas (6)</button>
+          <button type="button" data-filter="verificado" aria-pressed="false">Verificadas</button>
+          <button type="button" data-filter="parcial" aria-pressed="false">Con matices (parciales)</button>
+        </div>
+
+        <div id="dims">
+          <!-- 1. Persistencia -->
+          <article class="dim" data-status="verificado">
+            <div class="dim-head"><h3>Persistencia de memoria</h3></div>
+            <div class="dim-cols">
+              <div class="dim-cell">
+                <div class="who who-anima">ANIMA / CONNECTOME <span class="chip chip-ver">VERIFICADO</span></div>
+                <p><strong>SÍ.</strong> Plataforma para agentes que continúan en el tiempo; archivo de eventos permanente, append-only y ramificable según la propia Anima; agentes en uso durante meses; trabajo que abarca días o meses. La append-only es del archivo de eventos; las capas derivadas se delimitan en la dimensión de integridad.</p>
+              </div>
+              <div class="dim-cell">
+                <div class="who who-stark">STARKCORE <span class="chip chip-enc">SEGÚN ENCARGO</span></div>
+                <p>Solo verificación de estado. No proporciona persistencia de memoria.</p>
+              </div>
+            </div>
+            <button type="button" class="dim-toggle" aria-expanded="false">Ver detalle y fuentes</button>
+            <div class="dim-detail">
+              <p>Es la razón de ser de Connectome: resolver que el agente pierda su pasado al llenarse la ventana de contexto o reiniciarse. StarkCore, por diseño, verifica transiciones de estado; no almacena la historia del agente.</p>
+              <p class="srcs">Fuente: <a href="https://animalabs.ai/connectome/">animalabs.ai/connectome</a> (verificado en vivo, 2026-12-05).</p>
+            </div>
+          </article>
+
+          <!-- 2. Continuidad narrativa -->
+          <article class="dim" data-status="verificado">
+            <div class="dim-head"><h3>Continuidad narrativa</h3></div>
+            <div class="dim-cols">
+              <div class="dim-cell">
+                <div class="who who-anima">ANIMA / CONNECTOME <span class="chip chip-ver">VERIFICADO</span></div>
+                <p><strong>SÍ, con mecanismo documentado:</strong> memoria autobiográfica en primera persona escrita por el propio agente, compresión jerárquica del pasado, pasado reciente literal.</p>
+              </div>
+              <div class="dim-cell">
+                <div class="who who-stark">STARKCORE <span class="chip chip-enc">SEGÚN ENCARGO</span></div>
+                <p>No la presupone.</p>
+              </div>
+            </div>
+            <button type="button" class="dim-toggle" aria-expanded="false">Ver detalle y fuentes</button>
+            <div class="dim-detail">
+              <p>Matiz de la propia fuente: Anima advierte que la memoria comprimida puede perder detalles y que «continuity remains something to investigate through use and measurement». No es una continuidad garantizada: es una continuidad construida y estudiada.</p>
+              <p class="srcs">Fuente: <a href="https://animalabs.ai/connectome/">animalabs.ai/connectome</a>.</p>
+            </div>
+          </article>
+
+          <!-- 3. Integridad verificable -->
+          <article class="dim" data-status="parcial">
+            <div class="dim-head"><h3>Integridad verificable</h3></div>
+            <div class="dim-cols">
+              <div class="dim-cell">
+                <div class="who who-anima">ANIMA / CONNECTOME <span class="chip chip-par">PARCIAL</span></div>
+                <p>Por capas: el <strong>archivo de eventos</strong> es el que Anima describe como permanente, append-only y ramificable, con historia inspeccionable («people can inspect the agent's history»), enlaces causales entre registros y blobs content-addressed por SHA-256. Las <strong>memorias autobiográficas y los slots de estado</strong> son derivados de ese archivo y admiten mutación. <strong>No encontrado:</strong> hash-chaining entre registros, procedimiento de verificación ni afirmación de resistencia a manipulación.</p>
+              </div>
+              <div class="dim-cell">
+                <div class="who who-stark">STARKCORE <span class="chip chip-enc">SEGÚN ENCARGO</span></div>
+                <p><strong>Pilar arquitectónico:</strong> ledger de evidencia append-only con hash-chaining.</p>
+              </div>
+            </div>
+            <button type="button" class="dim-toggle" aria-expanded="false">Ver detalle y fuentes</button>
+            <div class="dim-detail">
+              <p><strong>Delimitación por capas — la pregunta no es si Connectome es append-only o editable en términos absolutos, sino qué capa es append-only y qué capa admite mutación:</strong></p>
+              <ul class="tight">
+                <li><strong>Archivo original de eventos:</strong> la capa que Connectome afirma permanente, append-only y ramificable.</li>
+                <li><strong>Memorias y slots de estado derivados:</strong> la propia Anima explica que las memorias autobiográficas se comprimen y pueden perder detalles o conservar interpretaciones que después deban revisarse.</li>
+                <li><strong>Operaciones Edit/Redact:</strong> el documento del RFC de Chronicle las introduce sobre ítems de estado, es decir, sobre los derivados — no basta con yuxtaponer ambas afirmaciones para concluir que «Chronicle es editable» sin más.</li>
+                <li><strong>Efecto sobre el registro original y sus versiones:</strong> qué le hace una edición o redacción del derivado al registro original y a sus versiones es precisamente lo que queda por establecer, y es central para el piloto: sin esa respuesta no se sabe qué estaría atestiguando un testigo externo.</li>
+              </ul>
+              <p>Además, la trazabilidad del origen de cada ítem no estaba expuesta por API (RFC de Chronicle). La integridad de Connectome es de <em>inspeccionabilidad</em>, no de <em>evidencia criptográfica</em>. Y la coincidencia en el primitivo no implica equivalencia: Connectome conserva historia; StarkCore pretende preservar evidencia verificable. Son propósitos diferentes — un archivo append-only, blobs SHA-256 y un ledger encadenado por hash no ofrecen automáticamente las mismas garantías. Esta es la primera corrección a la tabla preliminar: el «por investigar» se resuelve como PARCIAL.</p>
+              <p class="srcs">Fuentes: <a href="https://animalabs.ai/connectome/">animalabs.ai/connectome</a> · <a href="https://socket.dev/npm/package/@animalabs/chronicle">socket.dev — paquete Chronicle</a> · <a href="https://github.com/anima-research/chronicle/commit/9fdd1d95a572ef27228f0a8d644177a3ff8ee5f5">RFC de Chronicle (commit en GitHub)</a>.</p>
+            </div>
+          </article>
+
+          <!-- 4. Autorización -->
+          <article class="dim" data-status="parcial">
+            <div class="dim-head"><h3>Autorización</h3></div>
+            <div class="dim-cols">
+              <div class="dim-cell">
+                <div class="who who-anima">ANIMA / CONNECTOME <span class="chip chip-ver">VERIFICADO EN LO GENERAL</span> <span class="chip chip-sin">DETALLES DE CÓDIGO SIN VERIFICAR</span></div>
+                <p><strong>Dependiente del anfitrión/operador</strong> — esto sí lo sostiene la página oficial: «The agent's connectors and configuration determine what parts of the world it sees, and what it's allowed to do in response», y el Host es quien ensambla modelo, instrucciones, memoria y herramientas; el agente corre «on the operator's hardware». En las fuentes oficiales revisadas no hay autorizador separado, política raíz ni DENY terminal. Las afirmaciones específicas sobre <span class="mono">allowedTools</span>, módulos exentos y llamantes no identificados tienen un respaldo más débil y se tratan por separado en el detalle.</p>
+              </div>
+              <div class="dim-cell">
+                <div class="who who-stark">STARKCORE <span class="chip chip-enc">SEGÚN ENCARGO</span></div>
+                <p>Separada de la validez: <strong>VALID ≠ AUTHORIZED</strong>.</p>
+              </div>
+            </div>
+            <button type="button" class="dim-toggle" aria-expanded="false">Ver detalle y fuentes</button>
+            <div class="dim-detail">
+              <p><strong>Dos niveles de respaldo, que no deben mezclarse.</strong> (1) <em>Verificado en la página oficial:</em> los conectores y la configuración determinan qué puede ver el agente y qué puede hacer, y el Host ensambla modelo, instrucciones, memoria y herramientas. Eso sostiene que el control depende de la configuración del operador y de que la autorización vive en el mismo anfitrión que ejecuta. (2) <em>Sin verificar con el peso que exigiría una conclusión de seguridad:</em> que el <em>agent-framework</em> aplica <span class="mono">allowedTools</span> en el despacho, que la omisión o <span class="mono">'all'</span> permite todas las herramientas, que las llamadas de módulos confiables están exentas de la lista y que los llamantes públicos no identificados quedan sin restricción. Esas afirmaciones provienen de un README espejo; necesitan referencia directa al repositorio upstream y a líneas concretas de código. Un README espejo no debería cargar con el peso de una conclusión de seguridad, así que aquí quedan registradas como afirmaciones pendientes de esa referencia, no como hechos establecidos.</p>
+              <p class="srcs">Fuentes: <a href="https://animalabs.ai/connectome/">animalabs.ai/connectome</a> (respaldo del nivel 1) · <a href="https://web.ea9c.com/?url=https%3A%2F%2Fgithub.com%2Fanima-research%2Fagent-framework%2Fblob%2Fmain%2FREADME.md">README de agent-framework (espejo)</a> (nivel 2: insuficiente por sí solo; pendiente el upstream).</p>
+            </div>
+          </article>
+
+          <!-- 5. Gobernanza -->
+          <article class="dim" data-status="parcial">
+            <div class="dim-head"><h3>Gobernanza de agentes</h3></div>
+            <div class="dim-cols">
+              <div class="dim-cell">
+                <div class="who who-anima">ANIMA / CONNECTOME <span class="chip chip-par">PARCIAL</span></div>
+                <p><strong>Propuesta de gobernanza documentada; mecanismo operativo de representación, autorización y reparación no demostrado.</strong> Ensayo de <em>cooperative alignment</em> (argumento ecológico, no especificación), entornos donde los agentes hacen acuerdos y enfrentan desacuerdos, y la «embassy for AIs» con carta pública y procedimientos de rendición de cuentas «que serían necesarios»: la embajada es una intención institucional explícita de Anima, no una infraestructura existente.</p>
+              </div>
+              <div class="dim-cell">
+                <div class="who who-stark">STARKCORE <span class="chip chip-enc">SEGÚN ENCARGO</span></div>
+                <p>Contratos de transición y gates de autorización.</p>
+              </div>
+            </div>
+            <button type="button" class="dim-toggle" aria-expanded="false">Ver detalle y fuentes</button>
+            <div class="dim-detail">
+              <p>La tarjeta se clasifica como <strong>PARCIAL</strong> porque mezcla dos resultados distintos que antes aparecían como «VERIFICADO / SIN VERIFICAR COMO MECANISMO»: la propuesta está documentada; el mecanismo, no. No se encontraron en Anima/Connectome contratos de transición, gates de autorización ni separación proponer/autorizar/ejecutar. La gobernanza existe como programa de investigación e institución por construir, no como mecanismo que hoy restrinja a un agente.</p>
+              <p class="srcs">Fuentes: <a href="https://alignment.animalabs.ai/">alignment.animalabs.ai</a> · <a href="https://animalabs.ai/">animalabs.ai</a>.</p>
+            </div>
+          </article>
+
+          <!-- 6. Pluralidad -->
+          <article class="dim" data-status="parcial">
+            <div class="dim-head"><h3>Pluralidad de inteligencias</h3></div>
+            <div class="dim-cols">
+              <div class="dim-cell">
+                <div class="who who-anima">ANIMA / CONNECTOME <span class="chip chip-ver">VERIFICADO</span> <span class="chip chip-par">PARCIAL COMO SISTEMA</span></div>
+                <p><strong>Objetivo central</strong> — del programa Anima/McCoy, no de Connectome como sistema. Pluralidad de mentes de máquina como vía principal contra la concentración de poder; pluralismo como track de CoevCon; <em>cooperative alignment</em> como ecología de mentes. Connectome la habilita técnicamente (cualquier modelo/proveedor, salas multipartitas, varios agentes), pero no la garantiza ni la mide.</p>
+              </div>
+              <div class="dim-cell">
+                <div class="who who-stark">STARKCORE <span class="chip chip-enc">SEGÚN ENCARGO</span></div>
+                <p>Compatible, no garantizada.</p>
+              </div>
+            </div>
+            <button type="button" class="dim-toggle" aria-expanded="false">Ver detalle y fuentes</button>
+            <div class="dim-detail">
+              <p>Ninguno de los dos sistemas garantiza por sí solo la pluralidad: Anima y McCoy la persiguen como objetivo político-intelectual; StarkCore es compatible con ella sin garantizarla. La diferencia es de intención declarada, no de mecanismo.</p>
+              <p class="srcs">Fuentes: <a href="https://vie.wiki/">vie.wiki</a> · <a href="https://www.coevcon.com/">coevcon.com</a> · <a href="https://animalabs.ai/">animalabs.ai</a> · <a href="https://animalabs.ai/connectome/">animalabs.ai/connectome</a>.</p>
+            </div>
+          </article>
+        </div>
+        <div class="no-results" id="noResults">Ninguna dimensión coincide con este filtro.</div>
+
+        <h3 class="sub">Coincidencias, diferencias y vacíos</h3>
+        <div class="trio">
+          <div class="box">
+            <h4>Coincidencias</h4>
+            <ul>
+              <li><strong>Append-only como intuición compartida — sin equivalencia de integridad.</strong> Connectome conserva historia; StarkCore pretende preservar evidencia verificable. Son propósitos diferentes: un archivo append-only, blobs SHA-256 y un ledger encadenado por hash no ofrecen automáticamente las mismas garantías. El mismo primitivo con distinta finalidad (memoria vs. prueba) es el punto de contacto más natural, pero la coincidencia no convierte una garantía en la otra.</li>
+              <li><strong>La historia como objeto de rendición de cuentas.</strong> Connectome insiste en que la gente puede inspeccionar qué vio e hizo el agente; StarkCore, en evidencia verificable. Ambos necesitan que el pasado sea consultable y atribuible.</li>
+              <li><strong>Acuerdos como unidad de gobernanza.</strong> Anima construye entornos donde los agentes «make agreements with each other»; StarkCore formaliza transiciones con contratos. El «acuerdo» de Anima es el candidato natural a «contrato de transición».</li>
+              <li><strong>Verificación como valor convergente.</strong> Anima escribe que «sustained deception is also more expensive than verification» entre mentes comparables — y advierte que «verification alone does not set the circle of concern»: verificar importa, pero no basta para fijar a quién se protege.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>Diferencias</h4>
+            <ul>
+              <li><strong>Memoria auto-escrita vs. no auto-autorización.</strong> En Connectome el agente escribe sus propias memorias —la capa derivada, no el archivo de eventos— y «tiene un papel en dar forma a la historia que luego encuentra como propia». En StarkCore nada se auto-autoriza. Tensión directa: la auto-autoría es característica en un sistema y riesgo en el otro.</li>
+              <li><strong>Ramificación vs. terminalidad.</strong> Connectome celebra lo ramificable: continuaciones alternativas de las mismas experiencias. StarkCore tiene DENY terminal. Y Connectome advierte: «Branching changes the record, but anything already done in the outside world still has its consequences» — la ramificación no revierte el mundo.</li>
+              <li><strong>Control por configuración vs. control por política.</strong> Connectome autoriza por receta y configuración del operador (verificado en la página oficial); los detalles sobre listas de herramientas y sus exenciones provienen de un README espejo y quedan pendientes de referencia directa al repositorio upstream. StarkCore separa proponer, autorizar y ejecutar, y hace de la política la autoridad raíz, definida fuera del ejecutor.</li>
+              <li><strong>Cooperación emergente vs. autorización previa.</strong> Anima apuesta a que la cooperación se vuelva un valor duradero por vía ecológica y desconfía del «indefinite control». StarkCore apuesta a la verificación antes de la ejecución. Una es una teoría del desarrollo de valores; la otra, una teoría del permiso.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>Vacíos técnicos</h4>
+            <ul>
+              <li><strong>En Anima/Connectome:</strong> sin hash-chaining ni verificación criptográfica del registro; sin separación validez/autorización; sin DENY terminal ni gates previos a la ejecución; sin política como autoridad raíz ni trazabilidad de quién autorizó qué; sin mecanismo para autorizar o auditar ediciones o redacciones de los derivados de la memoria, ni delimitación documentada de su efecto sobre el registro original; sin respuesta técnica al conflicto agente–operador (la «embassy» es una intención institucional, sin protocolo ni infraestructura existente).</li>
+              <li><strong>En StarkCore (según el encargo):</strong> sin persistencia de memoria ni continuidad narrativa — necesita un sustrato de estado/memoria contra el cual verificar transiciones, que hoy no proporciona; sin teoría de la pluralidad; sin respuesta a la pregunta de Anima de <em>a quién</em> protege la verificación — quién escribe la política y con qué legitimidad queda fuera del mecanismo.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. IDENTIFICAR OPORTUNIDADES ============ -->
+      <section id="oportunidades">
+        <div class="sec-head">
+          <span class="sec-num">03</span>
+          <h2 class="sec-title">Identificar oportunidades</h2>
+        </div>
+        <p class="sec-intro">
+          Hay complementariedad técnica genuina y ortogonal: <strong>Connectome es la memoria que
+          StarkCore no tiene; StarkCore es la autorización verificable que Connectome no tiene.</strong>
+          Ninguno invade el territorio del otro si se integran como capas: Connectome seguiría decidiendo
+          <em>qué recuerda</em> el agente; StarkCore decidiría <em>qué puede hacer</em> con ello y dejaría
+          evidencia de que lo hizo con permiso. Precisión estratégica: esto es complementariedad
+          arquitectónica argumentada, no una carencia que Anima haya reconocido como demanda. Anima
+          reconoce la necesidad de cooperación, representación y evaluación independiente en ciertos
+          conflictos; <strong>no ha declarado que necesite un ledger externo ni una política de
+          autorización como la de StarkCore</strong>.
+        </p>
+
+        <h3 class="sub">Cinco mecanismos de StarkCore: qué capacidad de propuesta tiene cada uno</h3>
+        <p style="color:var(--ink-2); max-width:74ch;">
+          La formulación correcta es que estas iniciativas <strong>no documentan actualmente en las
+          fuentes revisadas</strong> estos mecanismos. La ausencia documental no demuestra ausencia
+          arquitectónica. Cada mecanismo se etiqueta según su estatus real: aporte potencial,
+          extensión propuesta o formalización posible — ninguno se presenta como capacidad ya
+          demostrada sobre Connectome.
+        </p>
+        <div class="mech">
+          <div class="mech-item">
+            <h4>Ledger de evidencia con hash-chaining</h4>
+            <p><span class="chip chip-enc">APORTE TÉCNICO POTENCIAL</span></p>
+            <p style="margin-top:8px;">El archivo de eventos de Chronicle es append-only según su propia documentación y ya enlaza registros causalmente; añadir encadenamiento por hash y un procedimiento de verificación podría convertir su archivo inspeccionable en evidencia resistente a manipulación. Es el aporte potencial más directo y menos invasivo: no cambiaría la memoria, cambiaría su probidad. Potencial, no demostrado: nadie lo ha construido ni medido sobre Chronicle.</p>
+          </div>
+          <div class="mech-item">
+            <h4>Separación VALID ≠ AUTHORIZED y gate previo a la ejecución</h4>
+            <p><span class="chip chip-enc">APORTE POTENCIAL — SUJETO A COMPATIBILIDAD</span></p>
+            <p style="margin-top:8px;">Un gate StarkCore entre la propuesta de herramienta del agente y su ejecución —con la política como autoridad raíz— es un aporte potencial, sujeto a que exista un punto de interposición compatible en connectome-host sin modificar el proyecto original. Las afirmaciones sobre el comportamiento actual de <span class="mono">allowedTools</span> y sus exenciones provienen de un README espejo y están pendientes de referencia directa al repositorio upstream (sección 02), así que el gate se propone contra el modelo general verificado —autorización por configuración del operador—, no contra una conclusión de seguridad ya cerrada.</p>
+          </div>
+          <div class="mech-item">
+            <h4>DENY terminal y no auto-autorización, aplicados a la memoria</h4>
+            <p><span class="chip chip-enc">EXTENSIÓN PROPUESTA — NO CAPACIDAD DEMOSTRADA</span></p>
+            <p style="margin-top:8px;">El punto más delicado: en Connectome el agente auto-escribe sus memorias y los ítems de estado derivados admiten operaciones Edit/Redact. ¿Quién autoriza una edición, una redacción o una rama, y qué efecto tiene sobre el registro original? StarkCore podría aportar ahí una distinción que las fuentes revisadas no documentan: el agente propone su memoria, otro rol autoriza su consolidación. Es una extensión propuesta sobre la frontera acción/memoria, no una capacidad ya demostrada.</p>
+          </div>
+          <div class="mech-item">
+            <h4>Contratos de transición para acuerdos entre agentes</h4>
+            <p><span class="chip chip-enc">FORMALIZACIÓN POSIBLE</span></p>
+            <p style="margin-top:8px;">Anima ya estudia acuerdos entre agentes y su cumplimiento en el tiempo; StarkCore podría darles forma contractual verificable (propuesta → autorización → ejecución → evidencia), convirtiendo un fenómeno que hoy se observa en un compromiso que se puede comprobar. Es una formalización posible de los acuerdos de Anima, no un mecanismo que Anima haya adoptado ni solicitado.</p>
+          </div>
+          <div class="mech-item">
+            <h4>Sustrato probatorio para la «embassy»</h4>
+            <p><span class="chip chip-enc">POSIBLE SUSTRATO — NO REQUISITO ESPECIFICADO POR ANIMA</span></p>
+            <p style="margin-top:8px;">La embajada que Anima planea necesitaría «independently assess what happened, who harmed whom» en un conflicto agente–operador. Un ledger externo al operador podría servir como sustrato probatorio para esa evaluación independiente. Pero Anima no ha especificado un ledger externo como requisito de la embajada: es una posibilidad que se deriva del análisis, no una demanda suya.</p>
+          </div>
+        </div>
+
+        <h3 class="sub">Cuatro opciones, en orden creciente de compromiso</h3>
+        <p style="color:var(--ink-2);">Ninguna se presenta como conclusión; se listan con su evidencia.</p>
+        <div class="ladder">
+          <div class="rung">
+            <div class="lvl">Mantener independencia<span class="cost">POSICIÓN POR DEFECTO — JUSTIFICADA HOY</span></div>
+            <div class="desc"><p>No hay ningún indicio de interés mutuo, ni canal, ni solicitud: McCoy no tiene un sistema con el que integrarse y Anima no ha publicado ninguna necesidad de autorización externa. La independencia cuesta nada y preserva la capacidad de observar cómo maduran ambos proyectos.</p></div>
+          </div>
+          <div class="rung">
+            <div class="lvl">Acercamiento<span class="cost">BAJO COSTO — ALTA INFORMACIÓN</span></div>
+            <div class="desc"><p>El punto de contacto natural ya existe: CoevCon y su comunidad (Model Psychology, Pluralism). Un intercambio en ese foro permitiría probar si la tensión filosófica —Anima desconfía del control indefinido; StarkCore es una tecnología de control— es superable enmarcando StarkCore no como contención sino como <em>infraestructura de compromisos mutuos</em>: el propio ensayo de Anima pide «durable agreements» y «embassy-like channels for representation and repair».</p></div>
+          </div>
+          <div class="rung">
+            <div class="lvl">Colaboración acotada<span class="cost">PILOTO VERIFICABLE</span></div>
+            <div class="desc"><p>Un piloto mínimo y falsable que responde <strong>una sola pregunta</strong>: ¿puede StarkCore añadir garantías verificables de integridad y autorización a Chronicle y connectome-host <strong>sin alterar la auto-autoría de Connectome</strong>? La prueba se hace primero en un <strong>adaptador externo, sin modificar el proyecto original</strong>. Criterio de éxito: demostrarlo en el adaptador. La complementariedad arquitectónica está argumentada, pero la compatibilidad técnica y el interés de Anima todavía no están demostrados.</p></div>
+          </div>
+          <div class="rung">
+            <div class="lvl">Propuesta de interoperabilidad<span class="cost">SOLO SI EL PILOTO LO JUSTIFICA</span></div>
+            <div class="desc"><p>Si el adaptador funciona, formular una propuesta de interoperabilidad entre las dos arquitecturas. No es una fusión de proyectos ni una integración directa: es una <strong>prueba de frontera</strong> entre dos arquitecturas que se mantienen separadas — Connectome conserva la auto-autoría de la memoria; StarkCore aporta la capa de garantías desde fuera.</p></div>
+          </div>
+        </div>
+
+        <div class="hypothesis">
+          <span class="h-tag">HIPÓTESIS ESTRATÉGICA — NO CONCLUSIÓN</span>
+          <h3>¿Podría StarkCore convertirse en infraestructura de confianza epistemológica y autorización para los sistemas de coevolución que McCoy quiere desarrollar?</h3>
+          <p><strong>A favor:</strong> los sistemas de coevolución que McCoy imagina —humanos potenciados por neurotecnología cooperando con mentes de máquina plurales— necesitarán, según este análisis, algo como lo que StarkCore ofrece: saber <em>qué</em> hizo cada mente, <em>con qué autorización</em> y con <em>qué evidencia</em> verificable, sobre todo cuando el poder entre las partes se invierta (el escenario central de Anima y de McCoy). Y la ortogonalidad memoria/autorización hace la integración técnicamente limpia en el plano arquitectónico. Esto no debe leerse como una solución a una carencia que Anima reconozca: Anima reconoce la necesidad de cooperación, representación y evaluación independiente en ciertos conflictos, pero no ha declarado que necesite un ledger externo ni una política de autorización como la de StarkCore.</p>
+          <p><strong>En contra / condiciones:</strong> (a) no existe todavía el sistema con el que integrarse — «Coevolution» es un movimiento y una conferencia, no una plataforma; el interlocutor técnico real sería Anima/Connectome, no «Coevolution»; (b) tensión filosófica real — Anima argumenta contra el control indefinido y a favor de la cooperación emergente; StarkCore solo encaja si se presenta como infraestructura de <em>acuerdos y representación mutua</em>; (c) la auto-autoría de la memoria es un valor de diseño en Connectome y un riesgo en StarkCore: la integración exige negociar ese punto, no ignorarlo; (d) ausencia total de demanda — ni McCoy ni Anima han expresado necesitar una capa de autorización externa, y verificar, advierte Anima, no fija el círculo de preocupación: no resuelve a quién se protege.</p>
+          <p class="verdict">Veredicto: tesis central consistente; el documento requería las correcciones aplicadas en esta revisión antes del cierre. Como hipótesis, sigue siendo plausible, condicionada y hoy no comprobable: vale como dirección de exploración (acercamiento y piloto acotado), no como tesis de posicionamiento ni como demanda atribuida a Anima. El paso que la haría comprobable es conversacional, no técnico: averiguar si Anima/McCoy reconocen el vacío de autorización y evidencia como problema propio, sin atribuirles una demanda que todavía no existe.</p>
+        </div>
+      </section>
+
+      <!-- ============ LO QUE SIGUE SIN SABERSE ============ -->
+      <section id="pendientes">
+        <div class="sec-head">
+          <span class="sec-num">04</span>
+          <h2 class="sec-title">Lo que sigue sin saberse</h2>
+        </div>
+        <ol class="unknowns">
+          <li><strong>El hilo original de McCoy en X</strong> (renuncia y programa de Coevolution): se trabajó con cobertura secundaria convergente; el texto primario no se recuperó directamente.</li>
+          <li><strong>Si «Coevolution» tendrá alguna forma organizativa o técnica</strong> más allá de CoevCon: no hay sitio, repo ni hoja de ruta; no se sabe quién lo opera ni con qué financiación.</li>
+          <li><strong>Si Anima o McCoy perciben la autorización y la integridad verificable como un vacío</strong> en su trabajo, o si las consideran deliberadamente fuera de su programa.</li>
+          <li><strong>El estado real de Chronicle frente a manipulación:</strong> no se auditó código (fuera de alcance); solo se constató la ausencia de hash-chaining y de procedimiento de verificación en la documentación consultada. Tampoco está establecido el efecto de las operaciones Edit/Redact sobre los derivados (memorias y slots de estado) en el registro original de eventos y sus versiones — la pregunta de capas que el piloto tendría que responder primero.</li>
+          <li><strong>El comportamiento exacto de <span class="mono">allowedTools</span> en el código:</strong> las afirmaciones sobre omisión/«all», módulos exentos y llamantes no identificados provienen de un README espejo; falta la referencia directa al repositorio upstream y a líneas concretas de código.</li>
+          <li><strong>Detalles de MCPL y de la estrategia «knowledge» del context-manager:</strong> no se pudo establecer si hay alguna forma de grafo o índice de conocimiento en Connectome más allá del archivo y la compresión.</li>
+          <li><strong>StarkCore como sistema real:</strong> no se encontró fuente pública; toda su caracterización proviene del encargo. Cualquier comparación futura debería partir de su documentación o código, no de esta tabla.</li>
+          <li><strong>Vigencia de las páginas personales:</strong> vie.wiki aún presentaba a McCoy como investigador de OpenAI el día de su renuncia; las fuentes personales de McCoy pueden tardar en actualizarse.</li>
+        </ol>
+      </section>
+
+      <!-- ============ FUENTES ============ -->
+      <section id="fuentes">
+        <div class="sec-head">
+          <span class="sec-num">05</span>
+          <h2 class="sec-title">Fuentes</h2>
+        </div>
+
+        <div class="src-group">
+          <h4>Primarias — McCoy / Coevolution</h4>
+          <ul>
+            <li><a href="https://vie.wiki/">vie.wiki</a> — sitio personal de Vie McCoy. Afirma la coevolución intencional, el <em>character alignment</em> y la pluralidad de mentes de máquina.</li>
+            <li><a href="https://vie.wiki/possible-futures/the-multipolar-singularity">vie.wiki/possible-futures/the-multipolar-singularity</a> — «The Multipolar Singularity». Singularidad unipolar vs. multipolar; <em>World Collapse</em>; opcionalidad.</li>
+            <li><a href="https://vie.wiki/coevolution/rsi-vs-human-enhancement">vie.wiki/coevolution/rsi-vs-human-enhancement</a> — «RSI vs. Human Enhancement». Ritmo (<em>pacing</em>) y mejora humana al mismo ritmo que los modelos frontera.</li>
+            <li><a href="https://www.coevcon.com/">coevcon.com</a> — Coevolution Conference. Tres preguntas y tres tracks; McCoy como organizador; Janus y Antra Tessera como ponentes del track Model Psychology; 4–6 dic 2026, San Francisco, en curso al 5 de diciembre y con entradas agotadas.</li>
+          </ul>
+        </div>
+
+        <div class="src-group">
+          <h4>Primarias — Anima Labs / Connectome</h4>
+          <ul>
+            <li><a href="https://animalabs.ai/">animalabs.ai</a> — Anima Labs. Instituto 501(c)(3) fundado en 2025 por Janus y Antra Tessera; <em>cooperative alignment</em>; «embassy for AIs» planificada.</li>
+            <li><a href="https://animalabs.ai/connectome/">animalabs.ai/connectome</a> — verificado en vivo en el navegador de investigación, 2026-12-05. Plataforma de agentes persistentes; archivo append-only y ramificable; memoria autobiográfica; MCPL; piezas del stack.</li>
+            <li><a href="https://alignment.animalabs.ai/">alignment.animalabs.ai</a> — <em>Cooperative alignment: an ecological argument</em>. Cooperación como disposición, verificación, <em>uplift</em> humano, canales tipo embajada.</li>
+            <li><a href="https://socket.dev/npm/package/@animalabs/chronicle">socket.dev/npm/package/@animalabs/chronicle</a> — documentación del paquete Chronicle. Log append-only, ramas copy-on-write, blobs SHA-256.</li>
+            <li><a href="https://web.ea9c.com/?url=https%3A%2F%2Fgithub.com%2Fanima-research%2Fagent-framework%2Fblob%2Fmain%2FREADME.md">README de agent-framework (espejo)</a> — <span class="mono">allowedTools</span>, exenciones, <span class="mono">tool_result_guard</span>. <span class="note">Espejo: respalda solo de forma provisional las afirmaciones específicas de código; la referencia válida pendiente es el repositorio upstream con líneas concretas.</span></li>
+            <li><a href="https://github.com/anima-research/chronicle/commit/9fdd1d95a572ef27228f0a8d644177a3ff8ee5f5">github.com/anima-research/chronicle — commit 9fdd1d9</a> — RFC de Chronicle sobre origen de ítems de estado. Operaciones Edit/Redact; origen no expuesto por API.</li>
+            <li><a href="https://www.rationalstuff.com/repos/anima-research--ecosystem-overview">rationalstuff.com — ecosystem-overview</a> — mapa del ecosistema Connectome: capas y apps.</li>
+          </ul>
+        </div>
+
+        <div class="src-group">
+          <h4>Secundarias — renuncia de McCoy (citan su hilo en X, no recuperado directamente)</h4>
+          <ul>
+            <li><a href="https://runtimewire.com/article/openai-researcher-vie-mccoy-resigns-to-build-coevolution-full-time">runtimewire.com</a> — publicado 4 dic 2026, 20:39 CT.</li>
+            <li><a href="https://www.newsbytesapp.com/news/science/why-openai-researcher-vie-mccoy-has-quit/story">newsbytesapp.com</a></li>
+            <li><a href="https://newskarnataka.com/technology/openai-researcher-warns-of-ai-control-over-humans/05122026/?utm_source=inshorts&utm_medium=referral&utm_campaign=fullarticle">newskarnataka.com</a></li>
+            <li><a href="https://www.nathanhelmburger.fyi/timeline/topics/pluralism">nathanhelmburger.fyi</a> — archivo de un post de McCoy en X sobre pluralismo vs. «beautiful disempowerment».</li>
+          </ul>
+        </div>
+
+        <div class="src-group">
+          <h4>Búsqueda negativa — StarkCore</h4>
+          <p class="note" style="max-width:74ch;">
+            Búsqueda web «StarkCore AI agent authorization evidence ledger» (2026-12-05): sin fuente
+            pública correspondiente al StarkCore del encargo; resultados homónimos no relacionados
+            (Starknet/ERC-8004, Stark Infra, H33). La columna StarkCore de la tabla descansa únicamente
+            en la definición dada en el encargo.
+          </p>
+        </div>
+      </section>
+
+      <footer>
+        Investigación realizada el 5 de diciembre de 2026, durante CoevCon 2026 (4–6 dic, San Francisco)
+        y el mismo día del anuncio de renuncia de McCoy. Método: fuentes primarias primero; distinción
+        constante entre lo afirmado, lo demostrado con mecanismos y lo aspiracional. La investigación no
+        auditó código de ningún proyecto.
+      </footer>
+
+    </div>
+
+    <script>
+      (function () {
+        // Expand / collapse per-dimension detail
+        var toggles = document.querySelectorAll('.dim-toggle');
+        toggles.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var card = btn.closest('.dim');
+            var open = card.classList.toggle('open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            btn.textContent = open ? 'Ocultar detalle' : 'Ver detalle y fuentes';
+          });
+        });
+
+        // Filter dimensions by Anima/Connectome verification status
+        var filterBtns = document.querySelectorAll('.filters button');
+        var dims = document.querySelectorAll('.dim');
+        var noResults = document.getElementById('noResults');
+        filterBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            filterBtns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+            btn.setAttribute('aria-pressed', 'true');
+            var f = btn.getAttribute('data-filter');
+            var visible = 0;
+            dims.forEach(function (d) {
+              var show = (f === 'all' || d.getAttribute('data-status') === f);
+              d.classList.toggle('hidden', !show);
+              if (show) visible++;
+            });
+            noResults.classList.toggle('show', visible === 0);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
